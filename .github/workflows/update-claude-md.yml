@@ -1,0 +1,68 @@
+name: CLAUDE.md Validation
+
+on:
+  push:
+    paths:
+      - 'CLAUDE.md'
+      - 'package.json'
+      - 'VERSION'
+      - '*/SKILL.md'
+      - '*/SKILL.md.tmpl'
+      - '.github/workflows/update-claude-md.yml'
+  pull_request:
+    paths:
+      - 'CLAUDE.md'
+      - 'package.json'
+      - 'VERSION'
+      - '*/SKILL.md'
+      - '*/SKILL.md.tmpl'
+      - '.github/workflows/update-claude-md.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-claude-md:
+    name: Validate CLAUDE.md integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check CLAUDE.md exists and is non-empty
+        run: |
+          if [ ! -f CLAUDE.md ]; then
+            echo "ERROR: CLAUDE.md is missing"
+            exit 1
+          fi
+          SIZE=$(wc -c < CLAUDE.md)
+          if [ "$SIZE" -lt 10000 ]; then
+            echo "ERROR: CLAUDE.md is suspiciously small (${SIZE} bytes, expected > 10KB)"
+            exit 1
+          fi
+          echo "CLAUDE.md OK: ${SIZE} bytes"
+
+      - name: Check required sections are present
+        run: |
+          MISSING=0
+          for SECTION in "## Commands" "## Testing" "## Project structure"; do
+            if ! grep -qF "$SECTION" CLAUDE.md; then
+              echo "ERROR: Missing section: $SECTION"
+              MISSING=1
+            fi
+          done
+          if [ "$MISSING" -eq 1 ]; then exit 1; fi
+          echo "All required sections present."
+
+      - name: Check version consistency
+        run: |
+          if [ ! -f VERSION ]; then
+            echo "VERSION file not found, skipping version check"
+            exit 0
+          fi
+          VERSION=$(cat VERSION | tr -d '[:space:]')
+          if ! grep -qF "$VERSION" CLAUDE.md; then
+            echo "WARNING: Version $VERSION from VERSION file not found in CLAUDE.md"
+            echo "Consider updating the version reference in CLAUDE.md"
+          else
+            echo "Version $VERSION is documented in CLAUDE.md."
+          fi
