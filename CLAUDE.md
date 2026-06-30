@@ -136,6 +136,40 @@ gstack/
 ├── design-shotgun/  # /design-shotgun skill (visual design exploration)
 ├── open-gstack-browser/  # /open-gstack-browser skill (launch GStack Browser)
 ├── connect-chrome/  # symlink → open-gstack-browser (backwards compat)
+├── agents/          # Agent persona definitions used by skills
+├── browser-skills/  # Browser skill dispatch wrappers
+├── careful/         # /careful skill (safety guardrails for destructive commands; PreToolUse hook)
+├── claude/          # Claude-specific skill/plugin config
+├── context-save/    # /context-save skill (save session context mid-task)
+├── context-restore/ # /context-restore skill (restore previously saved context)
+├── design-html/     # /design-html skill (HTML design generation)
+├── devex-review/    # /devex-review skill (developer experience audit)
+├── diagram/         # /diagram skill (Mermaid + architecture diagram generation)
+├── freeze/          # /freeze skill (restrict edits to a specified directory; PreToolUse hook)
+├── guard/           # /guard skill (full safety mode: careful + freeze combined)
+├── gstack-upgrade/  # /gstack-upgrade skill (upgrade migrations + version bumps)
+├── health/          # /health skill (project health dashboard)
+├── ios-clean/       # /ios-clean skill (iOS project cleanup)
+├── ios-design-review/ # /ios-design-review skill (iOS UI design review)
+├── ios-fix/         # /ios-fix skill (iOS bug fixing workflow)
+├── ios-qa/          # /ios-qa skill (iOS QA testing)
+├── ios-sync/        # /ios-sync skill (iOS project sync)
+├── landing-report/  # /landing-report skill (landing page analysis + conversion report)
+├── learn/           # /learn skill (codebase learning + documentation extraction)
+├── make-pdf/        # /make-pdf binary (PDF generation from HTML/markdown)
+├── model-overlays/  # Model-specific CLAUDE.md config overlays (claude, gemini, gpt, etc.)
+├── openclaw/        # Native OpenClaw skills published to ClawHub
+├── pair-agent/      # /pair-agent skill (ngrok tunnel + remote pairing session)
+├── plan-devex-review/ # /plan-devex-review skill (plan-level devex review)
+├── plan-tune/       # /plan-tune skill (tune/improve an existing plan)
+├── scrape/          # /scrape skill (structured web scraping with browse binary)
+├── setup-browser-cookies/ # /setup-browser-cookies skill (browser auth cookie setup)
+├── setup-gbrain/    # /setup-gbrain skill (one-time GBrain semantic index config)
+├── skillify/        # /skillify skill (convert workflows/runbooks to gstack skills)
+├── supabase/        # Supabase integration (DB schema, migrations, Edge Functions config)
+├── sync-gbrain/     # /sync-gbrain skill (sync codebase to GBrain semantic index)
+├── unfreeze/        # /unfreeze skill (remove freeze boundary set by /freeze)
+├── benchmark-models/ # Model benchmark test configurations
 ├── design/          # Design binary CLI (GPT Image API)
 │   ├── src/         # CLI + commands (generate, variants, compare, serve, etc.)
 │   ├── test/        # Integration tests
@@ -945,14 +979,43 @@ Key routing rules:
 - Strategy/scope → invoke /plan-ceo-review
 - Architecture → invoke /plan-eng-review
 - Design system/plan review → invoke /design-consultation or /plan-design-review
+- Developer experience audit → invoke /devex-review or /plan-devex-review
 - Full review pipeline → invoke /autoplan
 - Bugs/errors → invoke /investigate
 - QA/testing site behavior → invoke /qa or /qa-only
 - Code review/diff check → invoke /review
 - Visual polish → invoke /design-review
+- HTML/web design generation → invoke /design-html
 - Ship/deploy/PR → invoke /ship or /land-and-deploy
+- Merge + deploy + verify → invoke /land-and-deploy
 - Save progress → invoke /context-save
 - Resume context → invoke /context-restore
+- Safety guardrails (dangerous commands) → invoke /careful or /guard
+- Restrict edits to a directory → invoke /freeze; lift restriction → invoke /unfreeze
+- Diagrams / architecture diagrams → invoke /diagram
+- Project health dashboard → invoke /health
+- Structured web scraping → invoke /scrape
+- Learn the codebase / extract docs → invoke /learn
+- Convert workflow/runbook to a skill → invoke /skillify
+- Improve or refine an existing plan → invoke /plan-tune
+- Security audit → invoke /cso
+- Performance regression detection → invoke /benchmark
+- Post-deploy monitoring → invoke /canary
+- Multi-AI second opinion → invoke /codex
+- Write a spec → invoke /spec
+- Post-ship doc updates → invoke /document-release
+- Generate Diataxis docs → invoke /document-generate
+- Upgrade gstack itself → invoke /gstack-upgrade
+- iOS project cleanup → invoke /ios-clean
+- iOS design review → invoke /ios-design-review
+- iOS bug fixing → invoke /ios-fix
+- iOS QA testing → invoke /ios-qa
+- iOS project sync → invoke /ios-sync
+- Landing page analysis → invoke /landing-report
+- Remote pairing session (ngrok tunnel) → invoke /pair-agent
+- Set up GBrain semantic index → invoke /setup-gbrain or /sync-gbrain
+- Set up browser cookies for auth → invoke /setup-browser-cookies
+- Retrospective → invoke /retro
 
 ## Cross-session decision memory
 
